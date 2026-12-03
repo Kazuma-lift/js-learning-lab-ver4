@@ -1,0 +1,104 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // デプロイ前に、GitHub認証でログインした管理者の UID へ置き換える。
+    // 置き換えるまでは、誰も投稿一覧の閲覧とステータス変更ができない。
+    function isAdmin() {
+      return isGitHubUser()
+        && request.auth.uid == 'REPLACE_WITH_ADMIN_UID';
+    }
+
+    function isGitHubUser() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'github.com';
+    }
+
+    function pad2(n) {
+      return n < 10 ? '0' + string(n) : string(n);
+    }
+
+    // request.time は UTC。9時間足した時刻の年月日が、日本時間の日付になる。
+    function jstDateKey() {
+      return string((request.time + duration.time(9, 0, 0, 0)).year())
+        + '-' + pad2((request.time + duration.time(9, 0, 0, 0)).month())
+        + '-' + pad2((request.time + duration.time(9, 0, 0, 0)).day());
+    }
+
+    function dailyPath() {
+      return /databases/$(database)/documents/feedbackDaily/$(request.auth.uid)/days/$(jstDateKey());
+    }
+
+    function validCategory(category) {
+      return category in ['リアルタイム意見箱', '不具合報告フォーム', '機能リクエスト'];
+    }
+
+    function validStatus(status) {
+      return status in ['未確認', '検討中', '対応中', '対応済み', '見送り'];
+    }
+
+    function nextCount() {
+      return getAfter(dailyPath()).data.count;
+    }
+
+    function counterIncreased() {
+      return existsAfter(dailyPath())
+        && getAfter(dailyPath()).data.keys().hasOnly(['count'])
+        && nextCount() is int
+        && nextCount() >= 1
+        && nextCount() <= 3
+        && (
+          (!exists(dailyPath()) && nextCount() == 1)
+          || (exists(dailyPath()) && nextCount() == get(dailyPath()).data.count + 1)
+        );
+    }
+
+    match /feedbackPosts/{postId} {
+      allow get, list: if isAdmin();
+
+      allow create: if isGitHubUser()
+        && request.resource.data.keys().hasOnly(['authorUid', 'category', 'body', 'status', 'createdAt', 'statusChangedAt'])
+        && request.resource.data.authorUid == request.auth.uid
+        && validCategory(request.resource.data.category)
+        && request.resource.data.body is string
+        && request.resource.data.body.size() > 0
+        && request.resource.data.body.size() <= 5000
+        && request.resource.data.status == '未確認'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.statusChangedAt == request.time
+        && counterIncreased()
+        && postId == request.auth.uid + '_' + jstDateKey() + '_' + string(nextCount());
+
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'statusChangedAt'])
+        && validStatus(request.resource.data.status)
+        && request.resource.data.statusChangedAt == request.time
+        && request.resource.data.authorUid == resource.data.authorUid
+        && request.resource.data.category == resource.data.category
+        && request.resource.data.body == resource.data.body
+        && request.resource.data.createdAt == resource.data.createdAt;
+
+      allow delete: if false;
+    }
+
+    match /feedbackDaily/{uid}/days/{dateKey} {
+      allow get: if isGitHubUser() && request.auth.uid == uid;
+      allow list: if false;
+
+      allow create: if isGitHubUser()
+        && request.auth.uid == uid
+        && dateKey == jstDateKey()
+        && request.resource.data.keys().hasOnly(['count'])
+        && request.resource.data.count == 1;
+
+      allow update: if isGitHubUser()
+        && request.auth.uid == uid
+        && dateKey == jstDateKey()
+        && request.resource.data.keys().hasOnly(['count'])
+        && request.resource.data.count is int
+        && request.resource.data.count == resource.data.count + 1
+        && request.resource.data.count <= 3;
+
+      allow delete: if false;
+    }
+  }
+}

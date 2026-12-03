@@ -19,6 +19,7 @@
         <option value="2">LEVEL 2 タスク管理</option>
       </select>
       <button type="button" class="text-button start-begin">はじめる</button>
+      <button type="button" class="text-button feedback-open">意見箱</button>
     </div>
   </section>
 
@@ -86,7 +87,7 @@
       </div>
     </section>
 
-<!-- JS LOGの記述 -->
+    <!-- JS LOGの記述 -->
 
     <section class="panel panel-log" aria-label="JS LOG">
       <h2 class="panel-title">JS LOG</h2>
@@ -150,6 +151,29 @@
   </main>
   </div>
 
+  <section class="feedback-screen" hidden>
+    <div class="feedback-panel">
+      <div class="feedback-head">
+        <h2 class="feedback-title">意見箱</h2>
+        <button type="button" class="text-button feedback-close">閉じる</button>
+      </div>
+      <div class="feedback-login">
+        <p class="feedback-lead">意見の投稿には、GitHubアカウントでのログインが必要です。</p>
+        <button type="button" class="text-button feedback-login-button">GitHubでログイン</button>
+      </div>
+      <form class="feedback-form" hidden>
+        <label class="feedback-label">投稿カテゴリ
+          <select class="feedback-category"></select>
+        </label>
+        <label class="feedback-label">本文
+          <textarea class="feedback-body" maxlength="5000"></textarea>
+        </label>
+        <button type="submit" class="text-button feedback-submit">送信</button>
+      </form>
+      <p class="feedback-message" aria-live="polite"></p>
+    </div>
+  </section>
+
   <!-- jQueryは先に読み込ませる。26.11時点でver4.0.0があるけど、講義時に引用したバージョンをそのまま使用する。 -->
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
   <!-- 各ファイルを読み込ませる。米jQueryファイルの後に読み込ませる -->
@@ -158,5 +182,13 @@
   <script src="./js/tasks.js"></script>
   <script src="./js/app.js"></script>
   <script src="./js/code-catalog.js"></script>
+  <!-- 意見箱。学習用スクリプトの後に読み込む。設定ファイルが無くても学習画面は動く。 -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="./js/feedback-time.js"></script>
+  <script src="./js/firebase-config.local.js"></script>
+  <script src="./js/firebase-backend.js"></script>
+  <script src="./js/feedback.js"></script>
 </body>
 </html>

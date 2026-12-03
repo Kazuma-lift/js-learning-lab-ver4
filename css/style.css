@@ -112,7 +112,8 @@ button {
   cursor: pointer;
 }
 
-.start-begin {
+.start-begin,
+.start-screen .feedback-open {
   margin-top: 24px;
 }
 
@@ -131,6 +132,15 @@ button {
 .site-header {
   height: 48px;
   flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.site-header .feedback-open {
+  color: var(--color-log);
+  background: var(--color-surface);
 }
 
 .site-title {
@@ -849,4 +859,90 @@ button {
 
 .explain-label {
   margin-top: 8px;
+}
+
+.feedback-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  overflow: auto;
+  background: var(--color-app);
+  color: var(--color-text-main);
+}
+
+.feedback-screen[hidden] {
+  display: none;
+}
+
+.feedback-panel {
+  width: 100%;
+  max-width: 640px;
+  padding: 48px 24px;
+}
+
+.feedback-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.feedback-title {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.feedback-lead {
+  margin: 24px 0 0;
+  color: var(--color-text-sub);
+}
+
+.feedback-login-button,
+.feedback-form {
+  margin-top: 24px;
+}
+
+.feedback-label {
+  display: block;
+  margin-top: 16px;
+  color: var(--color-text-sub);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.feedback-category,
+.feedback-body {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text-main);
+  color-scheme: dark;
+  font: inherit;
+}
+
+.feedback-body {
+  min-height: 180px;
+  resize: vertical;
+}
+
+.feedback-submit {
+  margin-top: 16px;
+}
+
+.feedback-submit:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.feedback-message {
+  margin: 16px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

@@ -1,0 +1,122 @@
+:root {
+  --color-page: #F4F5F7;
+  --color-surface: #FFFFFF;
+  --color-ink: #171D29;
+  --color-sub: #5C6B7A;
+  --color-line: #D5DBE3;
+  --color-accent: #157A8C;
+  --color-error: #9E2B2B;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.admin {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+h1,
+h2 {
+  margin: 0;
+}
+
+h1 {
+  font-size: 28px;
+}
+
+.admin-login,
+.admin-board,
+.admin-detail,
+.admin-list-wrap {
+  margin-top: 24px;
+}
+
+.admin-board {
+  display: grid;
+  grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+button,
+select {
+  font: inherit;
+}
+
+.admin-login-button,
+.admin-save,
+.admin-post {
+  padding: 8px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.admin-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.admin-post {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  text-align: left;
+}
+
+.admin-post.is-selected {
+  border-color: var(--color-accent);
+}
+
+.admin-meta,
+.admin-empty,
+.admin-message {
+  margin: 12px 0 0;
+  color: var(--color-sub);
+}
+
+.admin-post-body {
+  margin: 12px 0 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--color-surface);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, "SFMono-Regular", monospace;
+  font-size: 14px;
+}
+
+.admin-status-label {
+  display: block;
+  margin-top: 16px;
+}
+
+.admin-status {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px 12px;
+}
+
+.admin-save {
+  margin-top: 12px;
+}
+
+.admin-message.is-error {
+  color: var(--color-error);
+}
