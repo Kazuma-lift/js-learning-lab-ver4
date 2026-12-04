@@ -1,11 +1,10 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // デプロイ前に、GitHub認証でログインした管理者の UID へ置き換える。
-    // 置き換えるまでは、誰も投稿一覧の閲覧とステータス変更ができない。
+    // 管理者は、GitHub認証でログインした1アカウントの UID だけ。
     function isAdmin() {
       return isGitHubUser()
-        && request.auth.uid == 'REPLACE_WITH_ADMIN_UID';
+        && request.auth.uid == 'q9drCHkQHMUdXwQxDcw1V9UKmPQ2';
     }
 
     function isGitHubUser() {
@@ -30,6 +29,12 @@ service cloud.firestore {
 
     function validCategory(category) {
       return category in ['リアルタイム意見箱', '不具合報告フォーム', '機能リクエスト'];
+    }
+
+    // 画面側の body.trim() === '' と同じ文字を空白として扱う。
+    // \s と \x{000B} は制御文字の空白、\pZ は全角スペースなどの区切り文字、\x{FEFF} はBOM。
+    function hasVisibleText(body) {
+      return !body.matches('[\\s\\x{000B}\\pZ\\x{FEFF}]*');
     }
 
     function validStatus(status) {
@@ -62,6 +67,7 @@ service cloud.firestore {
         && request.resource.data.body is string
         && request.resource.data.body.size() > 0
         && request.resource.data.body.size() <= 5000
+        && hasVisibleText(request.resource.data.body)
         && request.resource.data.status == '未確認'
         && request.resource.data.createdAt == request.time
         && request.resource.data.statusChangedAt == request.time

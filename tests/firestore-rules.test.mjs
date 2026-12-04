@@ -21,8 +21,10 @@ import {
 
 const require = createRequire(import.meta.url);
 const feedbackTime = require('../js/feedback-time.js');
-const rules = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8')
-  .replaceAll('REPLACE_WITH_ADMIN_UID', 'admin-uid');
+const adminUidPattern = /(request\.auth\.uid == ')[^']+(')/;
+const rulesSource = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8');
+assert.match(rulesSource, adminUidPattern);
+const rules = rulesSource.replace(adminUidPattern, '$1admin-uid$2');
 
 let testEnv;
 
@@ -121,6 +123,31 @@ test('5000文字は保存でき、5001文字、空文字、不正な型、余分
   await assertFails(submit(db, 'alice', 100));
   await assertFails(submit(db, 'alice', '意見', { admin: true }));
   await assertFails(submit(db, 'alice', '意見', { status: '対応済み' }));
+});
+
+test('画面側の trim() で空になる本文は、Rules でも拒否する', async function () {
+  const whitespaceChars = [];
+  for (let codePoint = 0; codePoint <= 0xFFFF; codePoint += 1) {
+    const char = String.fromCharCode(codePoint);
+    if (char.trim() === '') {
+      whitespaceChars.push(char);
+    }
+  }
+  assert.ok(whitespaceChars.includes('\u3000'));
+  const db = createGitHubContext('alice').firestore();
+  for (const char of whitespaceChars) {
+    await assertFails(submit(db, 'alice', char.repeat(3)));
+  }
+  await assertFails(submit(db, 'alice', whitespaceChars.join('')));
+  await assertFails(submit(db, 'alice', ' \n\t　 '));
+  const counter = await getDoc(doc(db, 'feedbackDaily', 'alice', 'days', getTodayKey()));
+  assert.equal(counter.exists(), false);
+});
+
+test('前後に空白があっても、空白以外の文字があれば保存できる', async function () {
+  await assertSucceeds(submit(createGitHubContext('alice').firestore(), 'alice', '　 意見 \n'));
+  assert.notEqual('\u200B'.trim(), '');
+  await assertSucceeds(submit(createGitHubContext('bob').firestore(), 'bob', '\u200B'));
 });
 
 test('一般ユーザーはステータスを変更できない', async function () {
